@@ -241,7 +241,7 @@ export function createScope(opts) {
   function convertRecords(records, bracketed = false) {
     const removedHere = removedFromScope(records)
     const kept = records.filter((r) => (observedHere(r.target) || removedHere(r.target) || (bracketed && inHead(r.target))) && !isTrackedContent(r) && !shouldIgnore(r.target, config.ignoreAttribute, r))
-    return recordsToPrimitives(kept, (node) => shouldIgnore(node, config.ignoreAttribute))
+    return recordsToPrimitives(kept, isIgnoredNode)
   }
 
   // --- Idle batching ---
@@ -292,8 +292,11 @@ export function createScope(opts) {
     return entry
   }
 
+  // A tracked root is this scope's own content even while its editor marks it no-undo:
+  // the records inside it become value samples, and the node itself stays part of its
+  // parent's structure, so adding, removing or moving it records and replays.
   function isIgnoredNode(node) {
-    return shouldIgnore(node, config.ignoreAttribute)
+    return !tracked.has(node) && shouldIgnore(node, config.ignoreAttribute)
   }
 
   // The same predicate the recorder uses, asked about an attribute the

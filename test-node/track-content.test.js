@@ -152,6 +152,36 @@ test('an attribute change on the tracked root itself is recorded as an attribute
   assert.equal(field.hasAttribute('data-state'), false)
 })
 
+// An editor such as RichClay marks the field it runs on no-undo, and drops the mark
+// when it stops. The field is still page structure the whole time.
+const markRunning = (scope, field, on) => {
+  scope.pause()
+  if (on) field.setAttribute('no-undo', '')
+  else field.removeAttribute('no-undo')
+  scope.resume()
+}
+
+test('a tracked root marked no-undo still counts in its parent\'s structure when the mark comes and goes', async () => {
+  const { doc, scope, field, release } = page()
+  markRunning(scope, field, true)
+  scope.commit('Add block', () => field.after(Object.assign(doc.createElement('p'), { id: 'after' })))
+  release()
+  markRunning(scope, field, false)
+  assert.equal(scope.undo().ok, true)
+  assert.equal(doc.getElementById('after'), null)
+  assert.equal(scope.redo().ok, true)
+  assert.equal(field.nextElementSibling.id, 'after')
+})
+
+test('removing a tracked root marked no-undo records the removal, and undo puts the same node back', async () => {
+  const { doc, scope, field } = page()
+  markRunning(scope, field, true)
+  scope.commit('Delete block', () => field.remove())
+  assert.equal(scope.history.length, 1)
+  assert.equal(scope.undo().ok, true)
+  assert.equal(doc.getElementById('field'), field)
+})
+
 test('the release function and stop() both stop the tracking', async () => {
   const { scope, field, release } = page()
   release()
