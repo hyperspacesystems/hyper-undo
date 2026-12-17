@@ -1,0 +1,9 @@
+# Runs hyper-undo's suite (node --test, plain and shimmed) on a throwaway cloud box: `testbox run --small`.
+# See ~/Documents/GitHub/bash_commands/testbox/README.md.
+# test-node/ imports the sibling checkout ../hyperclayjs (its mutation and region-policy utilities). The box gets this repo alone and its user cannot write
+# beside it, so setup copies the repo into /tmp/box and unpacks the same hyperclayjs release
+# from npm next to it, and the tests run from that copy.
+TESTBOX_REPO=hyper-undo
+TESTBOX_SETUP='npm ci --no-audit --no-fund && rm -rf /tmp/box && mkdir -p /tmp/box/hyperclayjs && cp -a . /tmp/box/hyper-undo && npm pack hyperclayjs@1.39.1 --silent --pack-destination /tmp >/dev/null && tar -xzf /tmp/hyperclayjs-1.39.1.tgz -C /tmp/box/hyperclayjs --strip-components=1'
+TESTBOX_COMMAND='cd /tmp/box/hyper-undo && npm test'
+TESTBOX_TIMEOUT=${TESTBOX_TIMEOUT:-15m}
