@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-19
+
+### Fixed
+- A field tracked with `trackContent` stays part of its parent's structure while its editor marks it `no-undo`, so adding, removing or moving the field is recorded and replayed by undo and redo.
+
 ## [0.8.0] - 2026-11-14
 
 ### Added
